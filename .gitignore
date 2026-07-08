@@ -1,0 +1,28 @@
+# .gitignore completa para el proyecto Estética Gloria
+
+# Entorno y variables secretas
+.env
+.env.local
+.env.*.local
+
+# Carpetas del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Archivos de logs y cache
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.phpunit.result.cache
+
+# Carpetas de dependencias (por si usas Composer o NPM más adelante)
+vendor/
+node_modules/
