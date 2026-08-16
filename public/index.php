@@ -16,4 +16,4 @@ if (file_exists(VIEWS_PATH . 'landing.php')) {
     http_response_code(500);
     echo "Error Interno del Servidor: Estructura base comprometida.";
     exit;
-}
+}   

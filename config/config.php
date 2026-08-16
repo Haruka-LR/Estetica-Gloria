@@ -33,7 +33,14 @@ define('APP_PATH', ROOT_PATH . 'app/');
 
 // 4. URL Base del Proyecto (Se adapta automáticamente local o remoto)
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-define('BASE_URL', $protocol . $_SERVER['HTTP_HOST'] . str_replace('/public/index.php', '', $_SERVER['SCRIPT_NAME']) . '/');
+$scriptName = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/';
+$basePath = str_replace('/public/index.php', '', $scriptName);
+$basePath = str_replace('/index.php', '', $basePath);
+$basePath = rtrim($basePath, '/');
+if ($basePath === '') {
+    $basePath = '/';
+}
+define('BASE_URL', $protocol . $_SERVER['HTTP_HOST'] . $basePath . '/');
 
 // 5. Configuración de la Base de Datos (Para el futuro en Hostinger)
 define('DB_HOST', 'localhost');
