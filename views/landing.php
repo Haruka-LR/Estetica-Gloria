@@ -92,7 +92,7 @@ require_once VIEWS_PATH . 'layout/header.php';
             <div class="service-card">
                 <div class="service-icon">🎨</div>
                 <h3>Estilizado y Color</h3>
-                <p>Decoloración • Tintes • Extensiones • Alaciados • Enchinados</p>
+                <p>Decoloración • Tintes • Extensiones • Permanentes • Semi-Hondulados  </p>
             </div>
             
             <div class="service-card">
