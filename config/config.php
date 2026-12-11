@@ -46,7 +46,7 @@ define('VIEWS_PATH', ROOT_PATH . 'views/');
 // 5. URL Base del Proyecto (se adapta automáticamente a local, subcarpeta o producción)
 $protocol = $isHttps ? 'https://' : 'http://';
 $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/';
-$basePath = preg_replace('#/(public/)?(index|sitemap)\.php$#', '', $scriptName);
+$basePath = preg_replace('#/(public|api)/(index|sitemap)\.php$|/(index|sitemap)\.php$#', '', $scriptName);
 $basePath = rtrim((string) $basePath, '/');
 
 define('BASE_URL', $protocol . $host . ($basePath !== '' ? $basePath . '/' : '/'));
