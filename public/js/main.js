@@ -1,10 +1,9 @@
 /**
  * Script Principal - Estética Gloria
- * Maneja navegación, header dinámico, menú móvil y carrusel.
+ * Maneja navegación, header dinámico, menú móvil y carrusel responsivo.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-
     /* ==========================================================================
        1. Header Dinámico y Menú Hamburguesa
        ========================================================================== */
@@ -13,53 +12,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const mainNav = document.getElementById('mainNav');
     const navLinks = document.querySelectorAll('.navigation a');
 
-    // Función para alternar el estilo del header según el scroll
     const checkScroll = () => {
-        if (header) {
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        }
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 50);
     };
 
-    // Escuchar el evento de scroll y ejecutar de inicio por si la página ya está desglosada
-    window.addEventListener('scroll', checkScroll);
+    window.addEventListener('scroll', checkScroll, { passive: true });
     checkScroll();
 
-    // Abrir / Cerrar Menú Hamburguesa en Móvil
+    const setMenuState = (isOpen) => {
+        if (!menuToggle || !mainNav) return;
+        mainNav.classList.toggle('active', isOpen);
+        menuToggle.classList.toggle('active', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+    };
+
     if (menuToggle && mainNav) {
         menuToggle.addEventListener('click', () => {
-            mainNav.classList.toggle('active');
+            const isOpen = !mainNav.classList.contains('active');
+            setMenuState(isOpen);
         });
 
-        // Cerrar menú al hacer clic en cualquier enlace
-        navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mainNav.classList.remove('active');
-            });
+        navLinks.forEach((link) => {
+            link.addEventListener('click', () => setMenuState(false));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (mainNav.classList.contains('active') && header && !header.contains(event.target)) {
+                setMenuState(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && mainNav.classList.contains('active')) {
+                setMenuState(false);
+                menuToggle.focus();
+            }
         });
     }
-
 
     /* ==========================================================================
        2. Carrusel Interactivo
        ========================================================================== */
-    const track = document.querySelector('.carousel-track');
+    const carousel = document.getElementById('heroCarousel');
+    const track = carousel ? carousel.querySelector('.carousel-track') : null;
 
-    if (track) {
+    if (carousel && track) {
         const slides = Array.from(track.children);
-        const prevButton = document.querySelector('.carousel-btn.prev');
-        const nextButton = document.querySelector('.carousel-btn.next');
-        const indicatorsContainer = document.querySelector('.carousel-indicators');
+        const prevButton = carousel.querySelector('.carousel-btn.prev');
+        const nextButton = carousel.querySelector('.carousel-btn.next');
+        const indicatorsContainer = carousel.querySelector('.carousel-indicators');
+        const trackContainer = carousel.querySelector('.carousel-track-container');
+
+        if (slides.length === 0) return;
+
         let currentIndex = 0;
         let autoplayInterval = null;
 
-        // Crear indicadores si existe el contenedor
         if (indicatorsContainer) {
             slides.forEach((_, idx) => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('aria-label', `Ir a la imagen ${idx + 1}`);
                 if (idx === 0) btn.classList.add('active');
                 btn.addEventListener('click', () => moveToSlide(idx));
                 indicatorsContainer.appendChild(btn);
@@ -69,52 +84,77 @@ document.addEventListener('DOMContentLoaded', () => {
         const indicators = indicatorsContainer ? Array.from(indicatorsContainer.children) : [];
 
         function updateTrack() {
-            if (!track.parentElement) return;
-            const width = track.parentElement.getBoundingClientRect().width;
-            track.style.transform = `translateX(-${currentIndex * width}px)`;
-            
-            if (indicators.length) {
-                indicators.forEach((b, i) => b.classList.toggle('active', i === currentIndex));
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+            indicators.forEach((btn, idx) => {
+                const isActive = idx === currentIndex;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-current', isActive ? 'true' : 'false');
+            });
+        }
+
+        function stopAutoplay() {
+            if (autoplayInterval) {
+                clearInterval(autoplayInterval);
+                autoplayInterval = null;
             }
         }
 
-        function moveToSlide(index) {
+        function startAutoplay() {
+            stopAutoplay();
+            if (slides.length > 1) {
+                autoplayInterval = setInterval(() => moveToSlide(currentIndex + 1, false), 4000);
+            }
+        }
+
+        function moveToSlide(index, resetTimer = true) {
             currentIndex = (index + slides.length) % slides.length;
             updateTrack();
-            resetAutoplay();
+            if (resetTimer) startAutoplay();
         }
 
         if (prevButton) prevButton.addEventListener('click', () => moveToSlide(currentIndex - 1));
         if (nextButton) nextButton.addEventListener('click', () => moveToSlide(currentIndex + 1));
 
-        // Autoplay
-        function startAutoplay() {
-            autoplayInterval = setInterval(() => moveToSlide(currentIndex + 1), 4000);
-        }
+        carousel.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') moveToSlide(currentIndex - 1);
+            if (event.key === 'ArrowRight') moveToSlide(currentIndex + 1);
+        });
 
-        function resetAutoplay() {
-            if (autoplayInterval) clearInterval(autoplayInterval);
-            startAutoplay();
-        }
+        carousel.addEventListener('mouseenter', stopAutoplay);
+        carousel.addEventListener('mouseleave', startAutoplay);
 
-        // Reajustar tamaño al rotar teléfono o redimensionar ventana
-        window.addEventListener('resize', updateTrack);
-
-        // Touch Swipe para Móviles
-        let startX = 0;
-        track.parentElement.addEventListener('touchstart', e => {
-            startX = e.touches[0].clientX;
-        }, { passive: true });
-
-        track.parentElement.addEventListener('touchend', e => {
-            const endX = e.changedTouches[0].clientX;
-            const diff = startX - endX;
-            if (Math.abs(diff) > 40) {
-                moveToSlide(currentIndex + (diff > 0 ? 1 : -1));
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopAutoplay();
+            } else {
+                startAutoplay();
             }
         });
 
-        // Inicializar carrusel
+        if (trackContainer) {
+            let startX = 0;
+            let startY = 0;
+
+            trackContainer.addEventListener('touchstart', (event) => {
+                startX = event.touches[0].clientX;
+                startY = event.touches[0].clientY;
+                stopAutoplay();
+            }, { passive: true });
+
+            trackContainer.addEventListener('touchend', (event) => {
+                const diffX = startX - event.changedTouches[0].clientX;
+                const diffY = startY - event.changedTouches[0].clientY;
+
+                // Solo cambiar slide si el gesto fue claramente horizontal
+                if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+                    moveToSlide(currentIndex + (diffX > 0 ? 1 : -1));
+                } else {
+                    startAutoplay();
+                }
+            }, { passive: true });
+        }
+
         updateTrack();
         startAutoplay();
     }

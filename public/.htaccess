@@ -1,0 +1,107 @@
+# ============================================================
+# Estética Gloria - Configuración Apache 2.4+ (Hostinger)
+# ============================================================
+
+# Deshabilitar listado de directorios
+Options -Indexes
+
+# ============================================================
+# Enrutamiento y Protección con Mod_Rewrite
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Forzar HTTPS (Recomendado en Hostinger con SSL activo)
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 2. Bloquear acceso directo vía web a carpetas sensibles del servidor
+    RewriteRule ^(config|app|views)(/.*)?$ - [F,L,NC]
+
+    # 3. Redirigir sitemap.xml al generador dinámico sitemap.php
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # 4. Front Controller: Si el archivo o carpeta no existe, enviar a index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# ============================================================
+# Compresión GZIP (Acelera la carga de la página)
+# ============================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ============================================================
+# Caché del Navegador
+# ============================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Imágenes
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/avif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # CSS y JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    
+    # Fuentes
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    
+    # HTML y Documentos
+    ExpiresByType text/html "access plus 1 week"
+</IfModule>
+
+# ============================================================
+# Encabezados de Seguridad (Security Headers)
+# ============================================================
+<IfModule mod_headers.c>
+    # Prevenir que carguen la web en iframes ajenos (Clickjacking)
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Evitar interpretación incorrecta de tipos MIME
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Protección contra XSS reflejado
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Política de referenciador segura
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================================
+# Bloquear Archivos Ocultos (.env, .git, .gitignore, etc.)
+# ============================================================
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
