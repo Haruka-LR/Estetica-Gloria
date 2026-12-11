@@ -1,0 +1,14 @@
+# Robots.txt - Estética Gloria
+# Guía para motores de búsqueda
+
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /config/
+Disallow: /views/
+
+# Especificar ubicación del sitemap
+Sitemap: https://estetica-gloria.vercel.app/sitemap.xml
+
+# Velocidad de rastreo
+Crawl-delay: 1

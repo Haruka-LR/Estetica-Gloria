@@ -2,9 +2,20 @@
   "functions": {
     "public/index.php": {
       "runtime": "vercel-php@0.7.2"
+    },
+    "public/sitemap.php": {
+      "runtime": "vercel-php@0.7.2"
     }
   },
   "routes": [
+    {
+      "src": "/sitemap.xml",
+      "dest": "/public/sitemap.php"
+    },
+    {
+      "src": "/robots.txt",
+      "dest": "/public/robots.txt"
+    },
     {
       "src": "/css/(.*)",
       "dest": "/public/css/$1"

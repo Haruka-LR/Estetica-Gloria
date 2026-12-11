@@ -1,65 +1,84 @@
+/**
+ * Script de Contacto - Estética Gloria
+ * Valida el formulario, muestra confirmación visual y redirige a WhatsApp.
+ */
+
 const contactForm = document.getElementById('contactForm');
 
 if (contactForm) {
-    contactForm.addEventListener('submit', function(e) {
-        e.preventDefault();
+    let isSubmitting = false;
+
+    contactForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        const nombreInput = document.getElementById('nombre');
+        const telefonoInput = document.getElementById('telefono');
+        const mensajeInput = document.getElementById('mensaje');
+
+        const nombre = nombreInput ? nombreInput.value.trim() : '';
+        const telefono = telefonoInput ? telefonoInput.value.trim() : '';
+        const mensaje = mensajeInput ? mensajeInput.value.trim() : '';
+
+        if (!nombre || !telefono || !mensaje) {
+            contactForm.reportValidity();
+            return;
+        }
 
         const loader = document.getElementById('fullScreenLoader');
-        const loaderContent = loader.querySelector('.loader-content');
         const loaderText = document.getElementById('loaderText');
-        const spinner = loaderContent.querySelector('.spinner');
+        const spinner = loader ? loader.querySelector('.spinner, .checkmark') : null;
 
-        // 1. Mostrar la animación de carga
-        loader.classList.add('active');
+        isSubmitting = true;
 
-        // 2. Obtener datos del formulario
-        const nombre = document.getElementById('nombre').value;
-        const telefono = document.getElementById('telefono').value;
-        const mensaje = document.getElementById('mensaje').value;
+        if (loader) {
+            loader.classList.add('active');
+            loader.setAttribute('aria-hidden', 'false');
+        }
 
-        const formData = new FormData(this);
+        const numeroOwner = '525540115893';
+        const textoPlano = [
+            '¡Hola! Me gustaría solicitar información sobre sus servicios en Estética Gloria.',
+            '',
+            `*Nombre:* ${nombre}`,
+            `*Teléfono:* ${telefono}`,
+            `*Servicio/Duda:* ${mensaje}`
+        ].join('\n');
 
-        // 3. Enviar datos al controlador PHP en segundo plano
-        // Usamos ../app/... para salir de 'public' y entrar a 'app'
-        fetch('../app/Controladores/ContactoController.php', {
-            method: 'POST',
-            body: formData
-        })
-        .catch(error => console.error('Error al guardar en servidor:', error));
+        const urlWhatsapp = `https://wa.me/${numeroOwner}?text=${encodeURIComponent(textoPlano)}`;
 
-        // 4. Transición a estado de "Mensaje Enviado" después de 1.5 segundos
         setTimeout(() => {
-            // Cambiar spinner por Checkmark de éxito
-            spinner.className = 'checkmark';
-            spinner.innerHTML = '✓';
-            loaderText.textContent = '¡Solicitud enviada! Redirigiendo a WhatsApp...';
+            if (spinner) {
+                spinner.className = 'checkmark';
+                spinner.textContent = '✓';
+            }
+            if (loaderText) {
+                loaderText.textContent = '¡Solicitud lista! Redirigiendo a WhatsApp...';
+            }
 
-            // 5. Redirigir a WhatsApp después de 1.2 segundos
             setTimeout(() => {
-                const numeroOwner = '525540115893';
-                
-                // Texto formateado para WhatsApp
-                const textoMensaje = `¡Hola! Me gustaría solicitar información Para un Corte de Cabello.%0A%0A` +
-                                     `*Nombre:* ${encodeURIComponent(nombre)}%0A` +
-                                     `*Teléfono:* ${encodeURIComponent(telefono)}%0A` +
-                                     `*Servicio/Duda:* ${encodeURIComponent(mensaje)}`;
+                const openedWindow = window.open(urlWhatsapp, '_blank', 'noopener,noreferrer');
+                if (!openedWindow) {
+                    window.location.href = urlWhatsapp;
+                }
 
-                const urlWhatsapp = `https://wa.me/${numeroOwner}?text=${textoMensaje}`;
-                
-                // Abrir WhatsApp y ocultar loader
-                window.open(urlWhatsapp, '_blank');
-                loader.classList.remove('active');
-                
-                // Resetear animación y formulario para la próxima vez
+                if (loader) {
+                    loader.classList.remove('active');
+                    loader.setAttribute('aria-hidden', 'true');
+                }
+
                 setTimeout(() => {
-                    spinner.className = 'spinner';
-                    spinner.innerHTML = '';
-                    loaderText.textContent = 'Enviando mensaje...';
+                    if (spinner) {
+                        spinner.className = 'spinner';
+                        spinner.textContent = '';
+                    }
+                    if (loaderText) {
+                        loaderText.textContent = 'Enviando mensaje...';
+                    }
                     contactForm.reset();
-                }, 500);
-
-            }, 1200);
-
-        }, 1500);
+                    isSubmitting = false;
+                }, 400);
+            }, 900);
+        }, 1000);
     });
 }
