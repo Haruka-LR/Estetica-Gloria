@@ -2,7 +2,7 @@
   "functions": {
     "api/*.php": {
       "runtime": "vercel-php@0.9.0",
-      "includeFiles": "{config/**,views/**,public/*.php}"
+      "includeFiles": "{config/**,views/**,index.php,sitemap.php}"
     }
   },
   "routes": [
@@ -15,7 +15,11 @@
       "dest": "/api/$1.php"
     },
     {
-      "src": "^/\\.htaccess$",
+      "src": "^/(config|views)(/.*)?$",
+      "status": 403
+    },
+    {
+      "src": "^/(\\.htaccess|\\.gitignore|vercel\\.json)$",
       "status": 403
     },
     {
