@@ -7,10 +7,10 @@
 // Evitar apertura de sesión para respetar cabeceras de caché pública XML
 define('SKIP_SESSION', true);
 
-// 1. Inclusión de Configuración (compatible con estructura MVC raíz o public_html)
-$config_file = dirname(__DIR__) . '/config/config.php';
+// 1. Inclusión de Configuración desde la raíz del proyecto
+$config_file = __DIR__ . '/config/config.php';
 if (!file_exists($config_file)) {
-    $config_file = __DIR__ . '/config/config.php';
+    $config_file = dirname(__DIR__) . '/config/config.php';
 }
 require_once $config_file;
 

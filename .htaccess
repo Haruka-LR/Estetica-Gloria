@@ -12,12 +12,13 @@ Options -Indexes
     RewriteEngine On
     RewriteBase /
 
-    # 1. Forzar HTTPS (Recomendado en Hostinger con SSL activo)
+    # 1. Forzar HTTPS (evita bucles de redirección detrás de proxy SSL)
     RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # 2. Bloquear acceso directo vía web a carpetas sensibles del servidor
-    RewriteRule ^(config|app|views)(/.*)?$ - [F,L,NC]
+    RewriteRule ^(config|views|api)(/.*)?$ - [F,L,NC]
 
     # 3. Redirigir sitemap.xml al generador dinámico sitemap.php
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
@@ -93,10 +94,10 @@ Options -Indexes
 </IfModule>
 
 # ============================================================
-# Bloquear Archivos Ocultos (.env, .git, .gitignore, etc.)
+# Bloquear Archivos Ocultos y de Despliegue (.env, .git, vercel.json, etc.)
 # ============================================================
 
-<FilesMatch "^\.">
+<FilesMatch "^(\.|vercel\.json$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

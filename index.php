@@ -4,10 +4,10 @@
  * Todo el tráfico del cliente pasa estrictamente por aquí.
  */
 
-// Cargar configuración global (compatible con estructura MVC raíz y despliegue en public_html)
-$configFile = dirname(__DIR__) . '/config/config.php';
+// Cargar configuración global desde la raíz del proyecto
+$configFile = __DIR__ . '/config/config.php';
 if (!file_exists($configFile)) {
-    $configFile = __DIR__ . '/config/config.php';
+    $configFile = dirname(__DIR__) . '/config/config.php';
 }
 
 if (!file_exists($configFile)) {
